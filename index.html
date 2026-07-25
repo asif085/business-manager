@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Manager — Kaam Ka Hisaab</title>
+<style>
+  :root{
+    --navy:#12293A;
+    --navy-2:#1B3A4F;
+    --gold:#B8862F;
+    --gold-light:#E9C878;
+    --cream:#FAF7F0;
+    --paper:#FFFFFF;
+    --line:#E4DFD2;
+    --ink:#1F2A2E;
+    --ink-soft:#5A6B70;
+    --green:#1F7A4D;
+    --green-bg:#E7F4EC;
+    --red:#B23A34;
+    --red-bg:#FBEAE8;
+    --amber:#9A6A12;
+    --amber-bg:#FAF0DC;
+    --radius:10px;
+    --shadow:0 1px 3px rgba(18,41,58,0.08), 0 1px 2px rgba(18,41,58,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', 'Noto Nastaliq Urdu', Tahoma, Arial, sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex; min-height:100vh;}
+  /* Sidebar */
+  .sidebar{
+    width:220px; flex-shrink:0;
+    background:var(--navy);
+    color:#EDEAE0;
+    display:flex; flex-direction:column;
+    padding:20px 0;
+  }
+  .brand{
+    padding:0 20px 20px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    margin-bottom:14px;
+  }
+  .brand .logo{
+    width:38px; height:38px; border-radius:8px;
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:var(--navy); font-size:18px;
+    margin-bottom:10px;
+  }
+  .brand h1{font-size:15px; margin:0; font-weight:600; letter-spacing:0.2px;}
+  .brand p{font-size:11px; margin:4px 0 0; color:#B9C4CC;}
+  .nav{display:flex; flex-direction:column; gap:2px; padding:0 10px;}
+  .nav button{
+    display:flex; align-items:center; gap:10px;
+    background:transparent; border:none; color:#D8DEE2;
+    text-align:right; padding:11px 12px; border-radius:8px;
+    font-size:14px; cursor:pointer; font-family:inherit;
+    transition:background 0.15s;
+  }
+  .nav button:hover{background:rgba(255,255,255,0.06);}
+  .nav button.active{background:var(--gold); color:var(--navy); font-weight:600;}
+  .nav .dot{width:6px; height:6px; border-radius:50%; background:currentColor; opacity:0.7; flex-shrink:0;}
+  .sidebar-foot{margin-top:auto; padding:14px 20px 0; font-size:11px; color:#8FA0A8; border-top:1px solid rgba(255,255,255,0.1);}
+
+  /* Main */
+  .main{flex:1; padding:26px 32px; max-width:1200px;}
+  .topbar{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px;}
+  .topbar h2{font-size:22px; margin:0 0 4px; color:var(--navy);}
+  .topbar p{margin:0; color:var(--ink-soft); font-size:13px;}
+
+  .btn{
+    background:var(--navy); color:#fff; border:none; padding:9px 16px;
+    border-radius:8px; font-size:13.5px; cursor:pointer; font-family:inherit;
+    display:inline-flex; align-items:center; gap:6px; font-weight:500;
+  }
+  .btn:hover{background:var(--navy-2);}
+  .btn.gold{background:var(--gold); color:var(--navy); font-weight:600;}
+  .btn.gold:hover{background:#A57A29;}
+  .btn.ghost{background:transparent; color:var(--navy); border:1px solid var(--line);}
+  .btn.ghost:hover{background:#F1EEE4;}
+  .btn.danger{background:transparent; color:var(--red); border:1px solid #EED0CD;}
+  .btn.danger:hover{background:var(--red-bg);}
+  .btn.small{padding:5px 10px; font-size:12px; border-radius:6px;}
+
+  /* Cards / stats */
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:24px;}
+  .stat{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow:var(--shadow);}
+  .stat .lbl{font-size:12px; color:var(--ink-soft); margin-bottom:6px;}
+  .stat .val{font-size:22px; font-weight:700; color:var(--navy);}
+  .stat.green .val{color:var(--green);}
+  .stat.red .val{color:var(--red);}
+  .stat.amber .val{color:var(--amber);}
+
+  .panel{background:var(--paper); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:20px; margin-bottom:20px;}
+  .panel h3{margin:0 0 14px; font-size:15px; color:var(--navy); display:flex; justify-content:space-between; align-items:center;}
+
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  th{text-align:right; color:var(--ink-soft); font-weight:600; font-size:12px; padding:8px 10px; border-bottom:2px solid var(--line); white-space:nowrap;}
+  td{padding:10px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#FBF9F3;}
+  .empty{text-align:center; color:var(--ink-soft); padding:34px 10px; font-size:13.5px;}
+
+  .badge{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:600;}
+  .badge.paid{background:var(--green-bg); color:var(--green);}
+  .badge.partial{background:var(--amber-bg); color:var(--amber);}
+  .badge.unpaid{background:var(--red-bg); color:var(--red);}
+  .badge.credit{background:var(--green-bg); color:var(--green);}
+  .badge.debit{background:var(--red-bg); color:var(--red);}
+
+  /* Forms */
+  .form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:14px;}
+  label{display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px; font-weight:600;}
+  input, select, textarea{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px;
+    font-size:13.5px; font-family:inherit; background:#FDFCF9; color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--gold); background:#fff;}
+  .row{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;}
+  .item-row{display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:center;}
+  .item-row .rm{color:var(--red); cursor:pointer; font-size:16px; text-align:center; width:26px;}
+
+  .modal-overlay{position:fixed; inset:0; background:rgba(18,41,58,0.45); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; z-index:50;}
+  .modal{background:var(--paper); border-radius:14px; padding:24px; width:100%; max-width:640px; box-shadow:0 12px 40px rgba(0,0,0,0.2);}
+  .modal h3{margin:0 0 16px; color:var(--navy); font-size:17px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+
+  .invoice-view{background:#fff; border:1px solid var(--line); border-radius:10px; padding:26px;}
+  .invoice-head{display:flex; justify-content:space-between; border-bottom:2px solid var(--navy); padding-bottom:14px; margin-bottom:16px;}
+  .invoice-head h2{color:var(--navy); margin:0 0 4px; font-size:19px;}
+  .invoice-head .num{color:var(--gold); font-weight:700; font-size:14px;}
+  .totals-box{margin-top:14px; margin-inline-start:auto; width:260px;}
+  .totals-box div{display:flex; justify-content:space-between; padding:6px 0; font-size:13.5px; border-bottom:1px solid var(--line);}
+  .totals-box div.final{font-weight:700; font-size:15px; color:var(--navy); border-bottom:none; border-top:2px solid var(--navy); padding-top:10px; margin-top:4px;}
+
+  .search-bar{display:flex; gap:10px; margin-bottom:16px;}
+  .search-bar input{flex:1;}
+
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:#D8D2C0; border-radius:4px;}
+
+  @media print{
+    .sidebar, .no-print{display:none !important;}
+    .main{padding:0; max-width:100%;}
+    .modal-overlay{position:static; background:none; padding:0;}
+    .modal{box-shadow:none; max-width:100%;}
+  }
+
+  @media (max-width:800px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%; flex-direction:row; overflow-x:auto; padding:10px;}
+    .brand{display:none;}
+    .nav{flex-direction:row; padding:0;}
+    .main{padding:16px;}
+  }
+
+  /* Auth screen */
+  #authScreen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:var(--navy); padding:20px;
+  }
+  .auth-card{
+    background:var(--paper); border-radius:14px; padding:32px 30px; width:100%; max-width:380px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.25);
+  }
+  .auth-logo{
+    width:46px; height:46px; border-radius:10px;
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:var(--navy); font-size:20px; margin-bottom:14px;
+  }
+  .auth-card h2{margin:0 0 4px; color:var(--navy); font-size:19px;}
+  .auth-card p.sub{margin:0 0 20px; color:var(--ink-soft); font-size:13px;}
+  .auth-card label{margin-top:10px;}
+  .auth-card .btn{width:100%; justify-content:center; margin-top:16px; padding:11px;}
+  .auth-error{color:var(--red); font-size:12.5px; margin-top:8px; min-height:16px;}
+  .auth-switch{margin-top:16px; text-align:center; font-size:12.5px; color:var(--ink-soft);}
+  .auth-switch a{color:var(--gold); cursor:pointer; font-weight:600; text-decoration:none;}
+</style>
+</head>
+<body>
+
+<div id="authScreen"></div>
+
+<div class="app" id="appRoot" style="display:none;">
+  <div class="sidebar no-print">
+    <div class="brand">
+      <div class="logo">B</div>
+      <h1 id="bizNameLabel">Business Manager</h1>
+      <p>Aap ka mukammal karobari hisaab</p>
+    </div>
+    <div class="nav" id="nav">
+      <button data-tab="dashboard" class="active"><span class="dot"></span>Dashboard</button>
+      <button data-tab="clients"><span class="dot"></span>Clients</button>
+      <button data-tab="products"><span class="dot"></span>Products</button>
+      <button data-tab="invoices"><span class="dot"></span>Invoices</button>
+      <button data-tab="expenses"><span class="dot"></span>Kharcha (Expenses)</button>
+      <button data-tab="ledger"><span class="dot"></span>Debit / Credit Ledger</button>
+      <button data-tab="settings"><span class="dot"></span>Settings</button>
+    </div>
+    <div class="sidebar-foot">
+      <div style="margin-bottom:8px;">Logged in as <strong id="loggedUserLabel"></strong></div>
+      <button class="btn ghost small" id="logoutBtn" style="width:100%; justify-content:center; color:#EDEAE0; border-color:rgba(255,255,255,0.25);">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- Storage helpers ---------------- */
+const S = {
+  async get(key, fallback){
+    try{
+      const r = await window.storage.get(key, false);
+      return r ? JSON.parse(r.value) : fallback;
+    }catch(e){ return fallback; }
+  },
+  async set(key, value){
+    try{ await window.storage.set(key, JSON.stringify(value), false); }
+    catch(e){ console.error('storage set failed', key, e); }
+  }
+};
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmt(n){
+  n = Number(n)||0;
+  return n.toLocaleString('en-US', {maximumFractionDigits:2});
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+/* ---------------- State ---------------- */
+let state = {
+  business: { name:'', owner:'', phone:'', address:'' },
+  clients: [],
+  products: [],
+  invoices: [],
+  expenses: [],
+  ledger: []
+};
+let currentTab = 'dashboard';
+let loaded = false;
+
+async function loadAll(){
+  state.business = await S.get('business', state.business);
+  state.clients = await S.get('clients', []);
+  state.products = await S.get('products', []);
+  state.invoices = await S.get('invoices', []);
+  state.expenses = await S.get('expenses', []);
+  state.ledger = await S.get('ledger', []);
+  loaded = true;
+  if(state.business.name){
+    document.getElementById('bizNameLabel').textContent = state.business.name;
+  }
+}
+
+/* ---------------- Nav ---------------- */
+document.getElementById('nav').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTab = btn.dataset.tab;
+  render();
+});
+
+/* ---------------- Derived calculations ---------------- */
+function invoiceTotals(inv){
+  let sale=0, cost=0;
+  inv.items.forEach(it=>{
+    sale += it.pcs * it.rate;
+    cost += it.pcs * it.cost;
+  });
+  const profit = sale - cost;
+  const paid = inv.paid || 0;
+  const balance = sale - paid;
+  return {sale, cost, profit, paid, balance};
+}
+
+function dashboardStats(){
+  let totalSales=0, totalCost=0, totalProfit=0, totalPaidIn=0, totalReceivable=0;
+  state.invoices.forEach(inv=>{
+    const t = invoiceTotals(inv);
+    totalSales += t.sale;
+    totalCost += t.cost;
+    totalProfit += t.profit;
+    totalPaidIn += t.paid;
+    totalReceivable += t.balance;
+  });
+  const totalExpenses = state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+  const netProfit = totalProfit - totalExpenses;
+  let ledgerDebit=0, ledgerCredit=0;
+  state.ledger.forEach(l=>{
+    if(l.type==='debit') ledgerDebit += Number(l.amount||0);
+    else ledgerCredit += Number(l.amount||0);
+  });
+  return {totalSales, totalCost, totalProfit, totalExpenses, netProfit, totalReceivable, totalPaidIn, ledgerDebit, ledgerCredit};
+}
+
+/* ---------------- Render root ---------------- */
+function render(){
+  const c = document.getElementById('content');
+  if(!loaded){ c.innerHTML = '<div class="empty">Data load ho raha hai...</div>'; return; }
+  if(currentTab==='dashboard') return renderDashboard(c);
+  if(currentTab==='clients') return renderClients(c);
+  if(currentTab==='products') return renderProducts(c);
+  if(currentTab==='invoices') return renderInvoices(c);
+  if(currentTab==='expenses') return renderExpenses(c);
+  if(currentTab==='ledger') return renderLedger(c);
+  if(currentTab==='settings') return renderSettings(c);
+}
+
+/* ---------------- Dashboard ---------------- */
+function renderDashboard(c){
+  const s = dashboardStats();
+  const recentInvoices = [...state.invoices].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  c.innerHTML = `
+    <div class="topbar">
+      <div>
+        <h2>Dashboard</h2>
+        <p>Aap ke business ka mukammal khulasa (overview)</p>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="lbl">Total Sales (Kul Farokht)</div><div class="val">${fmt(s.totalSales)}</div></div>
+      <div class="stat"><div class="lbl">Total Cost (Kharcha-e-Maal)</div><div class="val">${fmt(s.totalCost)}</div></div>
+      <div class="stat green"><div class="lbl">Total Profit (Munafa)</div><div class="val">${fmt(s.totalProfit)}</div></div>
+      <div class="stat red"><div class="lbl">Total Expenses (Kharcha)</div><div class="val">${fmt(s.totalExpenses)}</div></div>
+      <div class="stat ${s.netProfit>=0?'green':'red'}"><div class="lbl">Net Profit (Khalis Munafa)</div><div class="val">${fmt(s.netProfit)}</div></div>
+      <div class="stat amber"><div class="lbl">Receivable (Grahak se Lena)</div><div class="val">${fmt(s.totalReceivable)}</div></div>
+      <div class="stat green"><div class="lbl">Ledger Credit</div><div class="val">${fmt(s.ledgerCredit)}</div></div>
+      <div class="stat red"><div class="lbl">Ledger Debit</div><div class="val">${fmt(s.ledgerDebit)}</div></div>
+    </div>
+    <div class="panel">
+      <h3>Recent Invoices</h3>
+      ${recentInvoices.length? renderInvoiceTable(recentInvoices, true) : '<div class="empty">Abhi tak koi invoice nahi bani. "Invoices" tab se nayi invoice banayen.</div>'}
+    </div>
+  `;
+}
+
+/* ---------------- Clients ---------------- */
+function renderClients(c){
+  c.innerHTML = `
+    <div class="topbar">
+      <div><h2>Clients</h2><p>Apne grahak (customers) ka record</p></div>
+      <button class="btn gold" id="addClientBtn">+ Naya Client</button>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Naam</th><th>Phone</th><th>Address</th><th>Total Invoices</th><th>Baqaya (Balance)</th><th></th></tr></thead>
+        <tbody id="clientsBody"></tbody>
+      </table>
+      <div id="clientsEmpty"></div>
+    </div>
+  `;
+  const body = document.getElementById('clientsBody');
+  if(state.clients.length===0){
+    document.getElementById('clientsEmpty').innerHTML = '<div class="empty">Koi client nahi hai. "+ Naya Client" par click karen.</div>';
+  } else {
+    body.innerHTML = state.clients.map(cl=>{
+      const invs = state.invoices.filter(i=>i.clientId===cl.id);
+      const balance = invs.reduce((s,i)=>s+invoiceTotals(i).balance,0);
+      return `<tr>
+        <td>${esc(cl.name)}</td>
+        <td>${esc(cl.phone||'-')}</td>
+        <td>${esc(cl.address||'-')}</td>
+        <td>${invs.length}</td>
+        <td style="color:${balance>0?'var(--red)':'var(--green)'}; font-weight:600;">${fmt(balance)}</td>
+        <td class="no-print">
+          <button class="btn ghost small" onclick="editClient('${cl.id}')">Edit</button>
+          <button class="btn danger small" onclick="deleteClient('${cl.id}')">Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('addClientBtn').onclick = ()=>openClientModal();
+}
+function esc(s){ return (s===undefined||s===null)? '' : String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function openClientModal(existing){
+  const isEdit = !!existing;
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <h3>${isEdit? 'Client Edit Karen':'Naya Client Add Karen'}</h3>
+      <div class="form-grid">
+        <div><label>Naam *</label><input id="mName" value="${esc(existing?.name||'')}"></div>
+        <div><label>Phone</label><input id="mPhone" value="${esc(existing?.phone||'')}"></div>
+      </div>
+      <div><label>Address</label><textarea id="mAddr" rows="2">${esc(existing?.address||'')}</textarea></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn gold" id="saveBtn">Save</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#cancelBtn').onclick = ()=>modal.remove();
+  modal.querySelector('#saveBtn').onclick = async ()=>{
+    const name = modal.querySelector('#mName').value.trim();
+    if(!name){ alert('Naam zaroori hai'); return; }
+    const rec = {
+      id: existing?.id || uid(),
+      name,
+      phone: modal.querySelector('#mPhone').value.trim(),
+      address: modal.querySelector('#mAddr').value.trim()
+    };
+    if(isEdit){
+      const idx = state.clients.findIndex(x=>x.id===existing.id);
+      state.clients[idx]=rec;
+    } else {
+      state.clients.push(rec);
+    }
+    await S.set('clients', state.clients);
+    modal.remove();
+    render();
+  };
+}
+window.editClient = (id)=>{
+  const cl = state.clients.find(x=>x.id===id);
+  if(cl) openClientModal(cl);
+};
+window.deleteClient = async (id)=>{
+  if(!confirm('Yeh client delete karna hai?')) return;
+  state.clients = state.clients.filter(x=>x.id!==id);
+  await S.set('clients', state.clients);
+  render();
+};
+
+/* ---------------- Products ---------------- */
+function renderProducts(c){
+  c.innerHTML = `
+    <div class="topbar">
+      <div><h2>Products</h2><p>Apni items ka rate aur cost set karen</p></div>
+      <button class="btn gold" id="addProdBtn">+ Naya Product</button>
+    </div>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Product Naam</th><th>Cost (Kharid)</th><th>Rate (Farokht)</th><th>Munafa/pcs</th><th></th></tr></thead>
+        <tbody id="prodBody"></tbody>
+      </table>
+      <div id="prodEmpty"></div>
+    </div>
+  `;
+  const body = document.getElementById('prodBody');
+  if(state.products.length===0){
+    document.getElementById('prodEmpty').innerHTML = '<div class="empty">Koi product nahi hai. "+ Naya Product" par click karen.</div>';
+  } else {
+    body.innerHTML = state.products.map(p=>`
+      <tr>
+        <td>${esc(p.name)}</td>
+        <td>${fmt(p.cost)}</td>
+        <td>${fmt(p.rate)}</td>
+        <td style="color:var(--green); font-weight:600;">${fmt(p.rate-p.cost)}</td>
+        <td class="no-print">
+          <button class="btn ghost small" onclick="editProduct('${p.id}')">Edit</button>
+          <button class="btn danger small" onclick="deleteProduct('${p.id}')">Delete</button>
+        </td>
+      </tr>`).join('');
+  }
+  document.getElementById('addProdBtn').onclick = ()=>openProductModal();
+}
+function openProductModal(existing){
+  const isEdit = !!existing;
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <h3>${isEdit? 'Product Edit Karen':'Naya Product Add Karen'}</h3>
+      <div class="form-grid">
+        <div><label>Product Naam *</label><input id="pName" value="${esc(existing?.name||'')}"></div>
+        <div><label>Cost Price (Kharid Rate)</label><input id="pCost" type="number" step="0.01" value="${existing?.cost??''}"></div>
+        <div><label>Sale Rate (Farokht Rate)</label><input id="pRate" type="number" step="0.01" value="${existing?.rate??''}"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn gold" id="saveBtn">Save</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#cancelBtn').onclick = ()=>modal.remove();
+  modal.querySelector('#saveBtn').onclick = async ()=>{
+    const name = modal.querySelector('#pName').value.trim();
+    if(!name){ alert('Naam zaroori hai'); return; }
+    const rec = {
+      id: existing?.id || uid(),
+      name,
+      cost: Number(modal.querySelector('#pCost').value)||0,
+      rate: Number(modal.querySelector('#pRate').value)||0
+    };
+    if(isEdit){
+      const idx = state.products.findIndex(x=>x.id===existing.id);
+      state.products[idx]=rec;
+    } else {
+      state.products.push(rec);
+    }
+    await S.set('products', state.products);
+    modal.remove();
+    render();
+  };
+}
+window.editProduct = (id)=>{
+  const p = state.products.find(x=>x.id===id);
+  if(p) openProductModal(p);
+};
+window.deleteProduct = async (id)=>{
+  if(!confirm('Yeh product delete karna hai?')) return;
+  state.products = state.products.filter(x=>x.id!==id);
+  await S.set('products', state.products);
+  render();
+};
+
+/* ---------------- Invoices ---------------- */
+function renderInvoiceTable(list, compact){
+  return `<table>
+    <thead><tr>
+      <th>Invoice #</th><th>Date</th><th>Client</th><th>Total</th>${compact?'':'<th>Cost</th><th>Munafa</th>'}<th>Paid</th><th>Baqaya</th><th>Status</th>${compact?'':'<th></th>'}
+    </tr></thead>
+    <tbody>
+      ${list.map(inv=>{
+        const t = invoiceTotals(inv);
+        const client = state.clients.find(cl=>cl.id===inv.clientId);
+        let status='unpaid', label='Unpaid';
+        if(t.balance<=0){status='paid'; label='Paid';}
+        else if(t.paid>0){status='partial'; label='Partial';}
+        return `<tr>
+          <td>#${inv.number}</td>
+          <td>${inv.date}</td>
+          <td>${esc(client?client.name:'—')}</td>
+          <td>${fmt(t.sale)}</td>
+          ${compact?'':`<td>${fmt(t.cost)}</td><td style="color:var(--green);">${fmt(t.profit)}</td>`}
+          <td>${fmt(t.paid)}</td>
+          <td style="color:${t.balance>0?'var(--red)':'var(--green)'}; font-weight:600;">${fmt(t.balance)}</td>
+          <td><span class="badge ${status}">${label}</span></td>
+          ${compact?'':`<td class="no-print"><button class="btn ghost small" onclick="viewInvoice('${inv.id}')">View</button> <button class="btn danger small" onclick="deleteInvoice('${inv.id}')">Delete</button></td>`}
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+function renderInvoices(c){
+  c.innerHTML = `
+    <div class="topbar">
+      <div><h2>Invoices</h2><p>Nayi invoice banayen aur record dekhen</p></div>
+      <button class="btn gold" id="addInvBtn">+ Nayi Invoice</button>
+    </div>
+    <div class="panel" id="invPanel"></div>
+  `;
+  const panel = document.getElementById('invPanel');
+  if(state.invoices.length===0){
+    panel.innerHTML = '<div class="empty">Koi invoice nahi hai. "+ Nayi Invoice" par click karen.</div>';
+  } else {
+    const sorted = [...state.invoices].sort((a,b)=>b.date.localeCompare(a.date) || b.number-a.number);
+    panel.innerHTML = renderInvoiceTable(sorted, false);
+  }
+  document.getElementById('addInvBtn').onclick = ()=>openInvoiceModal();
+}
+
+function nextInvoiceNumber(){
+  const nums = state.invoices.map(i=>Number(i.number)||0);
+  return nums.length? Math.max(...nums)+1 : 1001;
+}
+
+function openInvoiceModal(){
+  if(state.clients.length===0){ alert('Pehle kam az kam aik Client add karen.'); return; }
+  if(state.products.length===0){ alert('Pehle kam az kam aik Product add karen.'); return; }
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  const num = nextInvoiceNumber();
+  modal.innerHTML = `
+    <div class="modal" style="max-width:720px;">
+      <h3>Nayi Invoice — #${num}</h3>
+      <div class="form-grid">
+        <div><label>Client *</label>
+          <select id="iClient">
+            ${state.clients.map(cl=>`<option value="${cl.id}">${esc(cl.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div><label>Date</label><input id="iDate" type="date" value="${todayStr()}"></div>
+      </div>
+      <label>Items</label>
+      <div id="itemsWrap"></div>
+      <button class="btn ghost small" id="addItemBtn" style="margin-top:4px;">+ Item Add Karen</button>
+      <div class="form-grid" style="margin-top:16px;">
+        <div><label>Paid Amount (Abhi Mila Paisa)</label><input id="iPaid" type="number" step="0.01" value="0"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn gold" id="saveBtn">Invoice Save Karen</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  const itemsWrap = modal.querySelector('#itemsWrap');
+  const prodOptions = state.products.map(p=>`<option value="${p.id}" data-cost="${p.cost}" data-rate="${p.rate}">${esc(p.name)}</option>`).join('');
+
+  function addItemRow(){
+    const row = document.createElement('div');
+    row.className='item-row';
+    row.innerHTML = `
+      <select class="itProd">${prodOptions}</select>
+      <input class="itPcs" type="number" min="1" value="1" placeholder="Pcs">
+      <input class="itRate" type="number" step="0.01" placeholder="Rate">
+      <input class="itCost" type="number" step="0.01" placeholder="Cost">
+      <span class="rm">✕</span>
+    `;
+    itemsWrap.appendChild(row);
+    const sel = row.querySelector('.itProd');
+    const rateInp = row.querySelector('.itRate');
+    const costInp = row.querySelector('.itCost');
+    function fillFromProduct(){
+      const opt = sel.selectedOptions[0];
+      rateInp.value = opt.dataset.rate;
+      costInp.value = opt.dataset.cost;
+    }
+    sel.addEventListener('change', fillFromProduct);
+    fillFromProduct();
+    row.querySelector('.rm').onclick = ()=>row.remove();
+  }
+  addItemRow();
+  modal.querySelector('#addItemBtn').onclick = addItemRow;
+  modal.querySelector('#cancelBtn').onclick = ()=>modal.remove();
+
+  modal.querySelector('#saveBtn').onclick = async ()=>{
+    const clientId = modal.querySelector('#iClient').value;
+    const date = modal.querySelector('#iDate').value || todayStr();
+    const paid = Number(modal.querySelector('#iPaid').value)||0;
+    const rows = [...itemsWrap.querySelectorAll('.item-row')];
+    if(rows.length===0){ alert('Kam az kam aik item add karen'); return; }
+    const items = rows.map(r=>{
+      const sel = r.querySelector('.itProd');
+      const prod = state.products.find(p=>p.id===sel.value);
+      return {
+        productId: sel.value,
+        name: prod?prod.name:'',
+        pcs: Number(r.querySelector('.itPcs').value)||0,
+        rate: Number(r.querySelector('.itRate').value)||0,
+        cost: Number(r.querySelector('.itCost').value)||0
+      };
+    }).filter(it=>it.pcs>0);
+    if(items.length===0){ alert('Items ki pcs 0 se zyada honi chahiye'); return; }
+    const inv = { id: uid(), number: num, clientId, date, items, paid };
+    state.invoices.push(inv);
+    await S.set('invoices', state.invoices);
+    modal.remove();
+    currentTab='invoices';
+    render();
+  };
+}
+
+window.deleteInvoice = async (id)=>{
+  if(!confirm('Yeh invoice delete karna hai?')) return;
+  state.invoices = state.invoices.filter(x=>x.id!==id);
+  await S.set('invoices', state.invoices);
+  render();
+};
+
+window.viewInvoice = (id)=>{
+  const inv = state.invoices.find(x=>x.id===id);
+  if(!inv) return;
+  const client = state.clients.find(cl=>cl.id===inv.clientId);
+  const t = invoiceTotals(inv);
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.innerHTML = `
+    <div class="modal" style="max-width:640px;">
+      <div class="invoice-view">
+        <div class="invoice-head">
+          <div>
+            <h2>${esc(state.business.name||'Business Invoice')}</h2>
+            <p style="margin:0; font-size:12.5px; color:var(--ink-soft);">${esc(state.business.address||'')} ${state.business.phone? '· '+esc(state.business.phone):''}</p>
+          </div>
+          <div style="text-align:left;">
+            <div class="num">Invoice #${inv.number}</div>
+            <div style="font-size:12.5px; color:var(--ink-soft);">${inv.date}</div>
+          </div>
+        </div>
+        <p style="font-size:13.5px; margin:0 0 12px;"><strong>Client:</strong> ${esc(client?client.name:'—')} ${client&&client.phone? '· '+esc(client.phone):''}</p>
+        <table>
+          <thead><tr><th>Product</th><th>Pcs</th><th>Rate</th><th>Total</th></tr></thead>
+          <tbody>
+            ${inv.items.map(it=>`<tr><td>${esc(it.name)}</td><td>${it.pcs}</td><td>${fmt(it.rate)}</td><td>${fmt(it.pcs*it.rate)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="totals-box">
+          <div><span>Total Sale</span><span>${fmt(t.sale)}</span></div>
+          <div><span>Total Cost</span><span>${fmt(t.cost)}</span></div>
+          <div><span>Munafa (Profit)</span><span>${fmt(t.profit)}</span></div>
+          <div><span>Paid</span><span>${fmt(t.paid)}</span></div>
+          <div class="final"><span>Baqaya (Balance)</span><span>${fmt(t.balance)}</span></div>
+        </div>
+      </div>
+      <div class="modal-actions no-print">
+        <button class="btn ghost" id="closeBtn">Band Karen</button>
+        <button class="btn gold" id="printBtn">Print</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#closeBtn').onclick = ()=>modal.remove();
+  modal.querySelector('#printBtn').onclick = ()=>window.print();
+};
+
+/* ---------------- Expenses ---------------- */
+function renderExpenses(c){
+  c.innerHTML = `
+    <div class="topbar">
+      <div><h2>Kharcha (Expenses)</h2><p>Business ke rozana kharche record karen</p></div>
+      <button class="btn gold" id="addExpBtn">+ Naya Kharcha</button>
+    </div>
+    <div class="panel" id="expPanel"></div>
+  `;
+  const panel = document.getElementById('expPanel');
+  if(state.expenses.length===0){
+    panel.innerHTML = '<div class="empty">Koi kharcha record nahi hai.</div>';
+  } else {
+    const sorted = [...state.expenses].sort((a,b)=>b.date.localeCompare(a.date));
+    const total = sorted.reduce((s,e)=>s+Number(e.amount||0),0);
+    panel.innerHTML = `
+      <table>
+        <thead><tr><th>Date</th><th>Tafseel (Description)</th><th>Amount</th><th></th></tr></thead>
+        <tbody>
+          ${sorted.map(e=>`<tr>
+            <td>${e.date}</td><td>${esc(e.description)}</td><td>${fmt(e.amount)}</td>
+            <td class="no-print"><button class="btn danger small" onclick="deleteExpense('${e.id}')">Delete</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div style="text-align:left; margin-top:12px; font-weight:700; color:var(--red);">Total Kharcha: ${fmt(total)}</div>
+    `;
+  }
+  document.getElementById('addExpBtn').onclick = ()=>openExpenseModal();
+}
+function openExpenseModal(){
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <h3>Naya Kharcha Add Karen</h3>
+      <div class="form-grid">
+        <div><label>Date</label><input id="eDate" type="date" value="${todayStr()}"></div>
+        <div><label>Amount</label><input id="eAmount" type="number" step="0.01"></div>
+      </div>
+      <div><label>Tafseel (Description)</label><input id="eDesc" placeholder="Masalan: Dukan ka kiraya, bijli bill, waghera"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn gold" id="saveBtn">Save</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#cancelBtn').onclick = ()=>modal.remove();
+  modal.querySelector('#saveBtn').onclick = async ()=>{
+    const amount = Number(modal.querySelector('#eAmount').value)||0;
+    const description = modal.querySelector('#eDesc').value.trim();
+    if(amount<=0 || !description){ alert('Amount aur description zaroori hai'); return; }
+    state.expenses.push({ id:uid(), date: modal.querySelector('#eDate').value||todayStr(), description, amount });
+    await S.set('expenses', state.expenses);
+    modal.remove();
+    render();
+  };
+}
+window.deleteExpense = async (id)=>{
+  if(!confirm('Yeh kharcha delete karna hai?')) return;
+  state.expenses = state.expenses.filter(x=>x.id!==id);
+  await S.set('expenses', state.expenses);
+  render();
+};
+
+/* ---------------- Ledger (Debit/Credit) ---------------- */
+function renderLedger(c){
+  c.innerHTML = `
+    <div class="topbar">
+      <div><h2>Debit / Credit Ledger</h2><p>Udhaar aur wasooli ka rozana hisaab</p></div>
+      <button class="btn gold" id="addLedBtn">+ Nayi Entry</button>
+    </div>
+    <div class="panel" id="ledPanel"></div>
+  `;
+  const panel = document.getElementById('ledPanel');
+  if(state.ledger.length===0){
+    panel.innerHTML = '<div class="empty">Koi ledger entry nahi hai.</div>';
+  } else {
+    const sorted = [...state.ledger].sort((a,b)=>a.date.localeCompare(b.date));
+    let running=0;
+    const rowsHtml = sorted.map(l=>{
+      running += (l.type==='credit'? Number(l.amount||0) : -Number(l.amount||0));
+      return `<tr>
+        <td>${l.date}</td>
+        <td>${esc(l.party)}</td>
+        <td>${esc(l.description||'-')}</td>
+        <td><span class="badge ${l.type}">${l.type==='debit'?'Debit':'Credit'}</span></td>
+        <td>${fmt(l.amount)}</td>
+        <td style="font-weight:600; color:${running>=0?'var(--green)':'var(--red)'};">${fmt(running)}</td>
+        <td class="no-print"><button class="btn danger small" onclick="deleteLedger('${l.id}')">Delete</button></td>
+      </tr>`;
+    }).join('');
+    const totalDebit = sorted.filter(l=>l.type==='debit').reduce((s,l)=>s+Number(l.amount||0),0);
+    const totalCredit = sorted.filter(l=>l.type==='credit').reduce((s,l)=>s+Number(l.amount||0),0);
+    panel.innerHTML = `
+      <table>
+        <thead><tr><th>Date</th><th>Party</th><th>Tafseel</th><th>Type</th><th>Amount</th><th>Running Balance</th><th></th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div style="display:flex; gap:20px; justify-content:flex-end; margin-top:12px; font-weight:700; font-size:13.5px;">
+        <span style="color:var(--red);">Total Debit: ${fmt(totalDebit)}</span>
+        <span style="color:var(--green);">Total Credit: ${fmt(totalCredit)}</span>
+      </div>
+    `;
+  }
+  document.getElementById('addLedBtn').onclick = ()=>openLedgerModal();
+}
+function openLedgerModal(){
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.innerHTML = `
+    <div class="modal">
+      <h3>Nayi Ledger Entry</h3>
+      <div class="form-grid">
+        <div><label>Date</label><input id="lDate" type="date" value="${todayStr()}"></div>
+        <div><label>Type</label>
+          <select id="lType">
+            <option value="credit">Credit (Aap ko milna hai)</option>
+            <option value="debit">Debit (Aap ne dena hai)</option>
+          </select>
+        </div>
+        <div><label>Party Naam</label><input id="lParty" placeholder="Masalan: Ali Traders"></div>
+        <div><label>Amount</label><input id="lAmount" type="number" step="0.01"></div>
+      </div>
+      <div><label>Tafseel (Description)</label><input id="lDesc" placeholder="Wajah likhen"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn gold" id="saveBtn">Save</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#cancelBtn').onclick = ()=>modal.remove();
+  modal.querySelector('#saveBtn').onclick = async ()=>{
+    const party = modal.querySelector('#lParty').value.trim();
+    const amount = Number(modal.querySelector('#lAmount').value)||0;
+    if(!party || amount<=0){ alert('Party naam aur amount zaroori hai'); return; }
+    state.ledger.push({
+      id: uid(),
+      date: modal.querySelector('#lDate').value||todayStr(),
+      type: modal.querySelector('#lType').value,
+      party,
+      description: modal.querySelector('#lDesc').value.trim(),
+      amount
+    });
+    await S.set('ledger', state.ledger);
+    modal.remove();
+    render();
+  };
+}
+window.deleteLedger = async (id)=>{
+  if(!confirm('Yeh entry delete karni hai?')) return;
+  state.ledger = state.ledger.filter(x=>x.id!==id);
+  await S.set('ledger', state.ledger);
+  render();
+};
+
+/* ---------------- Settings ---------------- */
+function renderSettings(c){
+  c.innerHTML = `
+    <div class="topbar">
+      <div><h2>Settings</h2><p>Apni business detail set karen — yeh invoices par nazar aayegi</p></div>
+    </div>
+    <div class="panel" style="max-width:520px;">
+      <div class="form-grid">
+        <div><label>Business Naam</label><input id="sName" value="${esc(state.business.name)}"></div>
+        <div><label>Malik ka Naam (Owner)</label><input id="sOwner" value="${esc(state.business.owner)}"></div>
+        <div><label>Phone</label><input id="sPhone" value="${esc(state.business.phone)}"></div>
+      </div>
+      <div><label>Address</label><textarea id="sAddr" rows="2">${esc(state.business.address)}</textarea></div>
+      <button class="btn gold" id="saveSettingsBtn" style="margin-top:14px;">Save</button>
+    </div>
+  `;
+  document.getElementById('saveSettingsBtn').onclick = async ()=>{
+    state.business = {
+      name: document.getElementById('sName').value.trim(),
+      owner: document.getElementById('sOwner').value.trim(),
+      phone: document.getElementById('sPhone').value.trim(),
+      address: document.getElementById('sAddr').value.trim()
+    };
+    await S.set('business', state.business);
+    document.getElementById('bizNameLabel').textContent = state.business.name || 'Business Manager';
+    alert('Settings save ho gayi');
+  };
+}
+
+/* ---------------- Auth ---------------- */
+function authShell(bodyHtml){
+  return `
+    <div class="auth-card">
+      <div class="auth-logo">B</div>
+      ${bodyHtml}
+    </div>
+  `;
+}
+
+async function initAuth(){
+  const authEl = document.getElementById('authScreen');
+  const account = await S.get('account', null);
+  if(!account){
+    renderSetupScreen();
+  } else {
+    renderLoginScreen(account);
+  }
+}
+
+function renderSetupScreen(){
+  const authEl = document.getElementById('authScreen');
+  authEl.innerHTML = authShell(`
+    <h2>Account Banayen</h2>
+    <p class="sub">Apna business login set karen — yeh sirf aap ke istemal ke liye hai.</p>
+    <label>Business Naam</label>
+    <input id="setupBiz" placeholder="Masalan: Ali Traders">
+    <label>Username</label>
+    <input id="setupUser" placeholder="Username tajweez karen">
+    <label>Password</label>
+    <input id="setupPass" type="password" placeholder="Password banayen">
+    <label>Password Dubara Likhen</label>
+    <input id="setupPass2" type="password" placeholder="Password confirm karen">
+    <div class="auth-error" id="setupErr"></div>
+    <button class="btn gold" id="setupBtn">Account Banayen</button>
+  `);
+  document.getElementById('setupBtn').onclick = async ()=>{
+    const biz = document.getElementById('setupBiz').value.trim();
+    const user = document.getElementById('setupUser').value.trim();
+    const pass = document.getElementById('setupPass').value;
+    const pass2 = document.getElementById('setupPass2').value;
+    const err = document.getElementById('setupErr');
+    if(!user || !pass){ err.textContent='Username aur password zaroori hai'; return; }
+    if(pass!==pass2){ err.textContent='Password match nahi ho raha'; return; }
+    const account = { username:user, password:pass };
+    await S.set('account', account);
+    if(biz){
+      state.business.name = biz;
+      await S.set('business', state.business);
+    }
+    enterApp(account);
+  };
+}
+
+function renderLoginScreen(account){
+  const authEl = document.getElementById('authScreen');
+  authEl.innerHTML = authShell(`
+    <h2>Login Karen</h2>
+    <p class="sub">Apna username aur password daal kar dashboard kholen.</p>
+    <label>Username</label>
+    <input id="loginUser" placeholder="Username">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Password">
+    <div class="auth-error" id="loginErr"></div>
+    <button class="btn gold" id="loginBtn">Login</button>
+    <div class="auth-switch">Password bhool gaye? <a id="resetLink">Account reset karen</a></div>
+  `);
+  document.getElementById('loginBtn').onclick = ()=>{
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const err = document.getElementById('loginErr');
+    if(user===account.username && pass===account.password){
+      enterApp(account);
+    } else {
+      err.textContent = 'Username ya password ghalat hai';
+    }
+  };
+  document.getElementById('resetLink').onclick = async ()=>{
+    if(!confirm('Account reset karne se naya username/password banana hoga (aap ka business data mehfooz rahega). Aage badhen?')) return;
+    renderSetupScreen();
+  };
+}
+
+async function enterApp(account){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appRoot').style.display='flex';
+  document.getElementById('loggedUserLabel').textContent = account.username;
+  document.getElementById('logoutBtn').onclick = ()=>{
+    document.getElementById('appRoot').style.display='none';
+    document.getElementById('authScreen').style.display='flex';
+    renderLoginScreen(account);
+  };
+  await loadAll();
+  render();
+}
+
+/* ---------------- Init ---------------- */
+initAuth();
+</script>
+</body>
+</html>
